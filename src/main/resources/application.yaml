@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: gen-ai-java-spring
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      chat:
+        options:
+          model: gpt-4o
+
+logging:
+  level:
+    root: INFO
+    org.springframework.web: DEBUG
+    org.hibernate: ERROR
+    com.genai.java.spring: TRACE
+
+
+server:
+  port: 8081
+
+
