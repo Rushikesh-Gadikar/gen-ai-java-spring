@@ -25,6 +25,13 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springframework.ai:spring-ai-starter-model-openai'
 	implementation("org.apache.httpcomponents.client5:httpclient5:5.6.5")
+//	implementation 'org.springframework.ai:spring-ai-starter-model-google-genai'
+	// Source: https://mvnrepository.com/artifact/org.springframework.ai/spring-ai-huggingface
+	implementation 'org.springframework.ai:spring-ai-starter-model-huggingface'
+	// Source: https://mvnrepository.com/artifact/org.springframework.ai/spring-ai-ollama
+//	implementation("org.springframework.ai:spring-ai-ollama:2.1.0")
+	implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
+	annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 	implementation 'org.springframework.boot:spring-boot-starter-json'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
