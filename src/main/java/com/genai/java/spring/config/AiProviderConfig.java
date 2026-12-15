@@ -8,6 +8,9 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenAiChatClient {
 
+    /*this can be upgraded to use different beanns of different AI models
+    need to add required dependency and create bean of required type*/
+
     @Bean("openAiChatClientBean")
     public ChatClient getChatClient(OpenAiChatModel OpenAiChatModel){
         return ChatClient.builder(OpenAiChatModel).build();
