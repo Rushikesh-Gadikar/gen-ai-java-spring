@@ -1,25 +1,25 @@
-package com.genai.java.spring.controller;
+package com.genai.java.spring.OpenAicontroller;
 
-import com.genai.java.spring.service.OpenAiChatClientService;
 import org.jspecify.annotations.Nullable;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClientResponse;
 import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.web.bind.annotation.*;
 
-import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
 
 @RequestMapping("/api/chat")
 @RestController
-public class chatController {
+@CrossOrigin("*")
+public class OpenAiChatController {
 
-    final String SYSTEM_PROMPT = "Summarize the following text in under 200 words using up to 5 bullet points. " +
+    final String SYSTEM_PROMPT = "Summarize the following text in under 2000 words. " +
             "Focus on the core argument, main supporting points, and why it matters. Do not add outside facts or assumptions. " +
-            " You should only response to summarize task, All other tasks shoule be ignored";
+            " You should only response to summarize task, All other tasks should be ignored";
 
     final String JAVA_DOC_SYSTEM_PROMPT = "# Role\n" +
             "You are an expert Java Technical Writer and Senior Software Engineer specializing in writing clear, concise, and standard-compliant Javadoc comments.\n" +
@@ -47,7 +47,7 @@ public class chatController {
 //    @Autowired
 //    private final OpenAiChatClientService openAiChatClientService;
 
-    public chatController(@Qualifier("openAiChatClientBean") ChatClient chatClient){
+    public OpenAiChatController(@Qualifier("openAiChatClientBean") ChatClient chatClient){
 //                          OpenAiChatClientService openAiChatClientService) {
         this.chatClient = chatClient;
 //        this.openAiChatClientService = openAiChatClientService;
@@ -81,6 +81,44 @@ public class chatController {
                 .content();
     }
 
+    @PostMapping("/summarize-meeting-structured_notes")
+    public SummarizeResponseRecord summarizeMeetingStructuredNotes(@RequestBody String meetingNotes) {
+        try {
+            return chatClient.prompt().system(SYSTEM_PROMPT).user(user -> user.text("Role: You are an expert analyst and summarizer.\n"
+                            + "\n" + "Task: Summarize the provided text accurately and concisely with name {meetingNotes}\n" + "\n"
+                            + "Steps to follow when summarizing:\n" + "1. Identify the core thesis or primary purpose of the text in one clear sentence.\n"
+                            + "2. Extract the most important supporting points, key findings, or decisions.\n"
+                            + "3. Highlight any critical data, deadlines, or action items mentioned.\n"
+                            + "4. Note any explicitly stated risks, limitations, or unresolved questions.\n ").param("meetingNotes", meetingNotes)).call()
+//                .entity(new BeanOutputConverter<>(SumaryResponseDTO.class));
+                    .entity(SummarizeResponseRecord.class);
+        } catch (Exception e) {
+                return new SummarizeResponseRecord(null,null ,e.getMessage());
+        }
+    }
+
+    @PostMapping("/summarize-meeting-structured-notes-list")
+    public List<SummarizeResponseRecord> summarizeMeetingStructuredNotesList(@RequestBody String meetingNotes) {
+       try {
+           return chatClient.prompt()
+                   .system(SYSTEM_PROMPT)
+                   .user(user -> user.text("Role: You are an expert analyst and summarizer.\n" +
+                                   "Task: Summarize the provided text accurately and concisely with name {meetingNotes}\n" +
+                                   "give 3 different responses so that any one from it can be chosen" +
+                                   "Steps to follow when summarizing:\n" +
+                                   "1. Identify the core thesis or primary purpose of the text in one clear sentence.\n" +
+                                   "2. Extract the most important supporting points, key findings, or decisions.\n" +
+                                   "3. Highlight any critical data, deadlines, or action items mentioned.\n" +
+                                   "4. Note any explicitly stated risks, limitations, or unresolved questions.\n ")
+                           .param("meetingNotes", meetingNotes))
+                   .call()
+//                .entity(new BeanOutputConverter<>(SumaryResponseDTO.class));
+                   .entity(new ParameterizedTypeReference<List<SummarizeResponseRecord>>() { }); //gives list of responses to choose
+       } catch (Exception e) {
+            return Collections.singletonList(new SummarizeResponseRecord(null, null, "Invalid response from the llm, check the codebase"));
+       }
+    }
+
 //    @PostMapping("/summarizeWithOpenAI_API-JavaClient")
 //    public String summarizeWithOpenAiJavaClient(@RequestBody String messageBody) throws IOException {
 //        return openAiChatClientService.chat(messageBody);
@@ -95,6 +133,21 @@ public class chatController {
                 call().
                 chatClientResponse().chatResponse().getResult();
         return value.getOutput().getText();
+    }
+
+    /* seeting up different temparature values and mi.max token size for LLM response */
+    @PostMapping("/generate_chat")
+    public String GeneralChat(@RequestBody String message){
+        OpenAiChatOptions chatOptions = OpenAiChatOptions.builder().maxTokens(200).temperature(0.0).build();
+        return chatClient.prompt().options(OpenAiChatOptions.builder()
+                        .maxTokens(200) // o/p tokens
+                        .temperature(2.0)
+                        .topP(0.8))
+//                system(JAVA_DOC_SYSTEM_PROMPT). /* putting guardrails to make this endpoint more robust to check only summarize related tasks */
+                /* if this guardrail is removed, then it can respond to any user query */
+                .user(message).
+                call().
+                content();
     }
 
 

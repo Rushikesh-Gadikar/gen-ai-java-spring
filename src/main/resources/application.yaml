@@ -5,12 +5,12 @@ spring:
     allow-bean-definition-overriding: true
   ai:
     openai:
-      api-key: ${HF_API_KEY} #${OPENAI_API_KEY}
-      base-url: https://router.huggingface.co/v1 #direct router url and inference both are supported for hugging face spring ai integration using openai api provider,
-                                                 #need inference urls can be replaced with router urls if required.
+      api-key: ${OPENAI_API_KEY} #${HF_API_KEY} #$
+        #      base-url: https://router.huggingface.co/v1 #direct router url and inference both are supported for hugging face spring ai integration using openai api provider,
+      #need inference urls can be replaced with router urls if required.
       chat:
         options:
-          model: Qwen/Qwen3-32B #Qwen/Qwen2.5-7B-Instruct:nscale #gpt-4o # check the model that needs to be used.
+          model: gpt-4o #Qwen/Qwen3-32B #Qwen/Qwen2.5-7B-Instruct:nscale #gpt-4o # check the model that needs to be used.
     ollama:
       base-url: http://localhost:11434
       chat:
@@ -45,6 +45,13 @@ logging:
     org.hibernate: ERROR
     com.genai.java.spring: TRACE
     com.openai: DEBUG
+    org:
+      springframework:
+        ai:
+          chat:
+            client:
+              advisor:
+                SimpleLoggerAdvisor: DEBUG # if log level is changed to INFO/OFF, then logs will not displayed(this is intentional by spring ai design)
 
 server:
   port: 8081

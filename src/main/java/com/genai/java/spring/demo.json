@@ -1,0 +1,40 @@
+"metadata" : {"empty": true, "id": "", "model" : "", "promptMetadata": [], "rateLimit": {
+"requestsLimit": 0, "requestsRemaining": 0, "requestsReset": "PT0S", "tokensLimit": 0,
+"tokensRemaining": 0, "tokensReset": "PT0S"}, "usage" : {"cacheReadInputTokens": null, "cacheWriteInputTokens": null,
+"completionTokens": 0, "nativeUsage": {}, "promptTokens" : 0, "totalTokens": 0}}, "result" : {"metadata": {"contentFilters": [], "empty": true, "finishReason": null
+},
+"output": {"media": [], "messageType": "ASSISTANT", "metadata": {
+"messageType": "ASSISTANT"}, "text": "I'm unable to respond to that due to sensitive content. Could we rephrase or discuss something else?", "toolCalls": []
+}}, "results": [
+{"metadata": {"contentFilters": [], "empty": true, "finishReason": null
+},
+"output": {"media": [], "messageType": "ASSISTANT", "metadata": {
+"messageType": "ASSISTANT"}, "text": "I'm unable to respond to that due to sensitive content. Could we rephrase or discuss something else?", "toolCalls": []
+}}
+]}
+
+
+{
+"$schema" : "https://json-schema.org/draft/2020-12/schema",
+"type" : "object",
+"properties" : {
+"actionItems" : {
+"type" : "array",
+"items" : {
+"type" : "string"
+}
+},
+"decisions" : {
+"type" : "array",
+"items" : {
+"type" : "string"
+}
+},
+"errorMessages" : {
+"type" : "string"
+}
+},
+"required" : [ "actionItems", "decisions", "errorMessages" ],
+"additionalProperties" : false
+}
+}
